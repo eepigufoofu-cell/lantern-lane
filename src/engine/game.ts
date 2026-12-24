@@ -1,6 +1,6 @@
 import { drawMenu, LEVELS, parseLevel } from './levels';
 import { canAdd, foodLabel, ORDER_GAP, RECIPES, recipeOf, RULES, soupFrom, STEP, FOODS, WRAPS } from './rules';
-import type { Bowl, Flying, Food, FoodName, GameEvent, Input, Item, LevelId, Player, Prep, RecipeId, State, Tile, TileType } from './types';
+import type { Bowl, Bridge, Flying, Food, FoodName, GameEvent, Input, Item, LevelId, Player, Prep, RecipeId, State, Tile, TileType } from './types';
 
 export const IDLE: Input = { x: 0, y: 0, grab: false, work: false, dash: false, light: false };
 
@@ -10,11 +10,15 @@ export function createGame(players: { id: string; cook: number }[], seed: number
   const menu = chosen ?? drawMenu(levelId, () => random(dice));
   const level = parseLevel(LEVELS[levelId].map, menu);
   return {
-    version: 6, level: levelId, menu,
+    version: 7, level: levelId, menu,
     phase: 'countdown',
     countdown: RULES.countdownSeconds,
     timeLeft: RULES.roundSeconds,
     cols: level.cols, rows: level.rows, tiles: level.tiles,
+    bridges: (LEVELS[levelId].bridges ?? []).map(b => {
+      const stop = b.stop ?? RULES.bridgeWait;
+      return { speed: RULES.bridgeSpeed, ...b, stop, dir: b.to > b.from ? 1 : -1, wait: stop };
+    }),
     players: players.map((p, i): Player => ({
       ...p, ...level.starts[i], fx: 0, fy: 1, held: null,
       dashLeft: 0, dashWait: 0, working: false, aim: 0, prevGrab: false, prevWork: false, prevDash: false, prevLight: false, away: false,
@@ -62,6 +66,7 @@ export function stepWith(s: State, inputs: Record<string, Input[]>, dt: number):
   }
 
   s.lit = Math.max(0, s.lit - dt);
+  slideBridges(s, s.players, dt);
   for (const p of s.players) for (const input of inputs[p.id] ?? []) movePlayer(s, p, input, dt);
   separatePlayers(s);
   for (const p of s.players) {
@@ -116,6 +121,32 @@ export function movePlayer(s: State, p: Player, input: Input, dt: number) {
   collide(s, p);
 }
 
+/** Moves the bridges on, and carries whichever of these players stand on them. Browsers also call this for their own cook. */
+export function slideBridges(s: State, players: Player[], dt: number) {
+  for (const b of s.bridges) {
+    if (b.wait > 0) { b.wait -= dt; continue; }
+    const lo = Math.min(b.from, b.to), hi = Math.max(b.from, b.to), was = b[b.along];
+    const next = Math.min(hi, Math.max(lo, was + b.dir * b.speed * dt));
+    const aboard = players.filter(p => isAboard(b, p));
+    b[b.along] = next;
+    for (const p of aboard) p[b.along] += next - was;
+    if (next === (b.dir > 0 ? hi : lo)) { b.dir = b.dir > 0 ? -1 : 1; b.wait = b.stop; }
+  }
+  if (s.bridges.length) for (const p of players) collide(s, p);
+}
+export const isAboard = (b: Bridge, p: { x: number; y: number }) => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h;
+
+/** The parts of a tile that block the way: all of it, or for water only what no bridge covers. */
+function solid(s: State, t: Tile): { l: number; r: number; u: number; d: number }[] {
+  let parts = [{ l: t.col, r: t.col + 1, u: t.row, d: t.row + 1 }];
+  if (t.type === 'gap') for (const b of s.bridges) parts = parts.flatMap(q => {
+    if (b.x >= q.r || b.x + b.w <= q.l || b.y >= q.d || b.y + b.h <= q.u) return [q];
+    return b.along === 'y' ? [{ ...q, d: b.y }, { ...q, u: b.y + b.h }].filter(k => k.d - k.u > 1e-6 && k.u < q.d && k.d > q.u)
+      : [{ ...q, r: b.x }, { ...q, l: b.x + b.w }].filter(k => k.r - k.l > 1e-6 && k.l < q.r && k.r > q.l);
+  });
+  return parts;
+}
+
 /** Pushes a cook out of solid tiles. Round cooks slide around corners. */
 function collide(s: State, p: Player) {
   const r = RULES.cookRadius;
@@ -126,15 +157,17 @@ function collide(s: State, p: Player) {
     for (let row = w - 1; row <= w + 1; row++) for (let col = c - 1; col <= c + 1; col++) {
       const t = tileAt(s, col, row);
       if (!t || t.type === 'floor') continue;
-      const nx = Math.min(col + 1, Math.max(col, p.x)), ny = Math.min(row + 1, Math.max(row, p.y));
-      const dx = p.x - nx, dy = p.y - ny, d = Math.hypot(dx, dy);
-      if (d >= r) continue;
-      if (d > 1e-6) { p.x = nx + (dx / d) * r; p.y = ny + (dy / d) * r; }
-      else {
-        const out = [p.x - col, col + 1 - p.x, p.y - row, row + 1 - p.y];
-        const side = out.indexOf(Math.min(...out));
-        if (side === 0) p.x = col - r; else if (side === 1) p.x = col + 1 + r;
-        else if (side === 2) p.y = row - r; else p.y = row + 1 + r;
+      for (const q of solid(s, t)) {
+        const nx = Math.min(q.r, Math.max(q.l, p.x)), ny = Math.min(q.d, Math.max(q.u, p.y));
+        const dx = p.x - nx, dy = p.y - ny, d = Math.hypot(dx, dy);
+        if (d >= r) continue;
+        if (d > 1e-6) { p.x = nx + (dx / d) * r; p.y = ny + (dy / d) * r; }
+        else {
+          const out = [p.x - q.l, q.r - p.x, p.y - q.u, q.d - p.y];
+          const side = out.indexOf(Math.min(...out));
+          if (side === 0) p.x = q.l - r; else if (side === 1) p.x = q.r + r;
+          else if (side === 2) p.y = q.u - r; else p.y = q.d + r;
+        }
       }
     }
   }

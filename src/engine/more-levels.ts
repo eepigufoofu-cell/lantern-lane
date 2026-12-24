@@ -2,7 +2,7 @@ import type { Level } from './levels';
 
 /**
  * Stages 26 to 100, in playing order. Row by row maps, with the letters explained in levels.ts.
- * Each was drawn up by a script from a hand-made floor plan, and kept because a test cook could win it.
+ * Each was drawn up by a script from a hand-made floor plan, and kept because a test cook could win it. Stages with `bridges` came later, in place of ones too narrow for four cooks.
  */
 export const MORE_LEVELS: Level[] = [
   // 26
@@ -157,17 +157,18 @@ export const MORE_LEVELS: Level[] = [
   },
   // 36
   {
-    name: 'Spice Shelves', dishes: 4, about: 'Three long shelves', tone: 0, pace: 0.85,
+    name: 'Spice River', dishes: 4, about: 'Two bridges slide apart and together', tone: 0, water: true, pace: 0.85,
+    bridges: [{ along: 'x', x: 1, y: 4, w: 2, h: 2, from: 1, to: 4 }, { along: 'x', x: 10, y: 4, w: 2, h: 2, from: 10, to: 7 }],
     map: [
-      '##BA#KKCCCCC#',
-      'R..1.....2..X',
-      'R.#########.#',
-      'S...........C',
-      'O.#########.C',
-      'E..3.....4..#',
-      '#.#########.#',
+      '#CC##KK#CCC##',
+      '#...........C',
+      '#.1.......2.C',
       '#...........#',
-      '#####WW######',
+      '~~~~~~~~~~~~~',
+      '~~~~~~~~~~~~~',
+      '#.3.......4.#',
+      'E...........#',
+      '#WWBAROSR##X#',
     ],
   },
   // 37
@@ -202,17 +203,18 @@ export const MORE_LEVELS: Level[] = [
   },
   // 39
   {
-    name: 'Snail Shell', dishes: 4, about: 'Counters that curl inwards, in the rain', tone: 1,
+    name: 'Drifting Bridge', dishes: 4, about: 'One wide bridge drifts along the river, in the rain', tone: 1, water: true,
+    bridges: [{ along: 'y', x: 5, y: 1, w: 3, h: 3, from: 1, to: 5 }],
     map: [
-      '##KK#CCCCCCC#',
-      'B..1.....2..X',
-      'A.#########.#',
-      'O.#.......#.#',
-      'S.#.#####.#.E',
-      'R.#3....#.#.#',
-      'R.#####.#4#.#',
-      'N...........#',
-      '#######WW####',
+      '#BANE~~~CCCC#',
+      '#....~~~....#',
+      '#.1..~~~..2.C',
+      'R....~~~....C',
+      'O....~~~....C',
+      'S....~~~....K',
+      'R.3..~~~..4.K',
+      'X....~~~....#',
+      '###WW~~~#####',
     ],
   },
   // 40
@@ -397,17 +399,18 @@ export const MORE_LEVELS: Level[] = [
   },
   // 52
   {
-    name: 'Incense Coil', dishes: 5, about: 'Counters that curl inwards', tone: 3, pace: 0.85,
+    name: 'Reed River', dishes: 5, about: 'One bridge drifts along the river', tone: 3, water: true, pace: 0.85,
+    bridges: [{ along: 'y', x: 4, y: 6, w: 2, h: 2, from: 6, to: 1, speed: 1.2 }],
     map: [
-      '##CC#KKCCCCC#',
-      'X........2..B',
-      '#.#1#.#####.A',
-      '#.#.#.....#.R',
-      '#.#.#####.#.O',
-      '#.#3.....4#.R',
-      'E.#########.S',
-      '#...........#',
-      '###WW########',
+      '#CC#~~OSRR###',
+      'C...~~......#',
+      'C.1.~~....2.#',
+      '#...~~......E',
+      '#...~~..#...#',
+      'C...~~......X',
+      'C.3.~~....4.#',
+      'C...~~......#',
+      '#KK#~~#BAWW##',
     ],
   },
   // 53
@@ -607,17 +610,18 @@ export const MORE_LEVELS: Level[] = [
   },
   // 66
   {
-    name: 'Library Lane', dishes: 5, about: 'Three long shelves, fast orders', tone: 1, pace: 0.8,
+    name: 'Side by Side', dishes: 5, about: 'Two bridges slide in step, fast orders', tone: 1, water: true, pace: 0.8,
+    bridges: [{ along: 'x', x: 1, y: 3, w: 2, h: 2, from: 1, to: 4 }, { along: 'x', x: 7, y: 3, w: 2, h: 2, from: 7, to: 10 }],
     map: [
-      '###CCKKCCCCC#',
-      '#..1.....2..O',
-      'X.#########.R',
-      '#...........R',
-      '#.#########.S',
-      '#..3.....4..B',
-      '#.#########.A',
-      'E...........#',
-      '###WW########',
+      '##KK#XCCCCC##',
+      '#...........C',
+      '#.1.......2.C',
+      '~~~~~~~~~~~~~',
+      '~~~~~~~~~~~~~',
+      '#...........#',
+      'B.3.......4.#',
+      'A...........#',
+      '##E#RSOR##WW#',
     ],
   },
   // 67
@@ -967,17 +971,18 @@ export const MORE_LEVELS: Level[] = [
   },
   // 90
   {
-    name: 'Dragonfly Spiral', dishes: 5, about: 'Counters that curl inwards, 2 bowls', tone: 0, pace: 0.85, bowls: 2,
+    name: 'Dragonfly Crossing', dishes: 5, about: 'One long bridge drifts across, 2 bowls', tone: 0, water: true, pace: 0.85, bowls: 2,
+    bridges: [{ along: 'x', x: 8, y: 4, w: 4, h: 2, from: 8, to: 1, speed: 1.3 }],
     map: [
-      '##BACC#KKCCC#',
-      '#..1........R',
-      'E.#####.#2#.R',
-      'X.#.....#.#.S',
-      '#.#.#####.#.O',
-      '#.#3.....4#.#',
-      'C.#########.#',
-      'C...........#',
-      '##########WW#',
+      '##BA#SRRO####',
+      '#...........#',
+      'E.1.......2.#',
+      '#...........#',
+      '~~~~~~~~~~~~~',
+      '~~~~~~~~~~~~~',
+      '#.3.......4.C',
+      'X...........C',
+      '#CCCKKCC#WW##',
     ],
   },
   // 91
@@ -1012,17 +1017,18 @@ export const MORE_LEVELS: Level[] = [
   },
   // 93
   {
-    name: 'Long Benches', dishes: 6, about: 'Three long shelves, in the rain, fast orders', tone: 1, pace: 0.75,
+    name: 'Rainy Ferry', dishes: 6, about: 'Two wide bridges, in the rain, fast orders', tone: 1, water: true, pace: 0.75,
+    bridges: [{ along: 'x', x: 1, y: 4, w: 3, h: 2, from: 1, to: 3 }, { along: 'x', x: 9, y: 4, w: 3, h: 2, from: 9, to: 7 }],
     map: [
-      '##KKCCC#CCCC#',
-      '#..1.....2..N',
-      '#.#########.S',
-      '#...........O',
-      '#.#########.R',
-      'X..3.....4..R',
-      '#.#########.B',
-      '#...........A',
-      '#######E#WW##',
+      '#XCCC#KK##CC#',
+      '#...........#',
+      '#.1.......2.C',
+      '#...........C',
+      '~~~~~~~~~~~~~',
+      '~~~~~~~~~~~~~',
+      'E.3.......4.N',
+      '#...........#',
+      '###SRORBAWW##',
     ],
   },
   // 94

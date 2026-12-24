@@ -544,7 +544,7 @@ async function boot(saved?: { state?: State }) {
   button.disabled = false;
   button.textContent = 'Open the stall';
   show('start');
-  if (saved?.state?.version === 6 && saved.state.phase !== 'over') {
+  if (saved?.state?.version === 7 && saved.state.phase !== 'over') {
     state = saved.state;
     kitchen.build(state);
     pause(true);

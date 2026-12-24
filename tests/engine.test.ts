@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { createGame, hints, IDLE, step, targetOf, tileAt } from '../src/engine/game';
+import { createGame, hints, IDLE, isAboard, step, targetOf, tileAt } from '../src/engine/game';
 import { LEVEL_ORDER, LEVELS, possible } from '../src/engine/levels';
 import { DISH_SETS, FOODS, RECIPES, RULES, soupFrom, WRAPS, starsFor, STEP } from '../src/engine/rules';
-import type { Food, Input, Item, State } from '../src/engine/types';
+import type { Food, Input, Item, State, Tile } from '../src/engine/types';
 import { bot } from './bot';
 
 let s: State;
@@ -278,10 +278,50 @@ describe('menus', () => {
   });
   it.each(LEVEL_ORDER)('%s has every station within reach of the floor, and one connected floor', id => {
     const g = menuOf(1, id), floor = g.tiles.filter(t => t.type === 'floor'), seen = new Set([floor[0]]), queue = [floor[0]];
-    const around = (c: number, r: number) => [[0, 1], [0, -1], [1, 0], [-1, 0]].map(([x, y]) => tileAt(g, c + x, r + y)).filter(t => t?.type === 'floor').map(t => t!);
-    while (queue.length) { const t = queue.pop()!; for (const n of around(t.col, t.row)) if (!seen.has(n)) { seen.add(n); queue.push(n); } }
-    expect(seen.size).toBe(floor.length);
+    const next = (c: number, r: number) => [[0, 1], [0, -1], [1, 0], [-1, 0]].map(([x, y]) => tileAt(g, c + x, r + y)).filter(t => !!t).map(t => t!);
+    const around = (c: number, r: number) => next(c, r).filter(t => t.type === 'floor');
+    // Water that a moving bridge passes over joins its banks.
+    const bridged = (t: Tile) => g.bridges.some(b => {
+      const lo = Math.min(b.from, b.to), hi = Math.max(b.from, b.to) + (b.along === 'x' ? b.w : b.h), at = b.along === 'x' ? t.col : t.row;
+      return at >= lo && at < hi && (b.along === 'x' ? t.row >= b.y && t.row < b.y + b.h : t.col >= b.x && t.col < b.x + b.w);
+    });
+    while (queue.length) { const t = queue.pop()!; for (const n of next(t.col, t.row)) if ((n.type === 'floor' || (n.type === 'gap' && bridged(n))) && !seen.has(n)) { seen.add(n); queue.push(n); } }
+    expect([...seen].filter(t => t.type === 'floor').length).toBe(floor.length);
     for (const t of g.tiles) if (!['floor', 'counter', 'tree', 'gap'].includes(t.type)) expect(around(t.col, t.row).length, `${t.type} ${t.col},${t.row}`).toBeGreaterThan(0);
+  });
+});
+
+describe('moving bridges', () => {
+  const withBridges = LEVEL_ORDER.filter(id => LEVELS[id].bridges);
+  const dry = (p: { x: number; y: number }) => tileAt(s, Math.floor(p.x), Math.floor(p.y))?.type === 'floor' || s.bridges.some(b => isAboard({ ...b, x: b.x - 1e-3, y: b.y - 1e-3, w: b.w + 2e-3, h: b.h + 2e-3 }, p));
+  it('are on the 14 stages that used to be too narrow for four cooks', () => {
+    expect(withBridges.map(id => LEVEL_ORDER.indexOf(id) + 1)).toEqual([36, 39, 52, 66, 90, 93, 132, 152, 160, 161, 186, 216, 227, 240]);
+  });
+  it.each(withBridges)('span the water from bank to bank all the way along on %s', id => {
+    s = createGame([{ id: 'a', cook: 0 }], 1, id);
+    for (const b of s.bridges) for (let at = Math.min(b.from, b.to); at < Math.max(b.from, b.to) + (b.along === 'x' ? b.w : b.h); at++) {
+      const across = b.along === 'x' ? b.h : b.w, tile = (k: number) => b.along === 'x' ? tileAt(s, at, b.y + k) : tileAt(s, b.x + k, at);
+      for (let k = 0; k < across; k++) expect(tile(k)?.type).toBe('gap');
+      for (const k of [-1, across]) expect(tile(k)?.type).toBe('floor');
+    }
+  });
+  it('carry a cook who stands still, and stop at both ends', () => {
+    s = createGame([{ id: 'a', cook: 0 }], 1, 'stage39'); run(6.1);
+    const b = s.bridges[0], p = s.players[0], ends = new Set<number>();
+    Object.assign(p, { x: 6.5, y: b.y + 1.5 });
+    const from = p.y;
+    for (let i = 0; i < 20 / STEP; i++) { step(s, {}, STEP); expect(p.y - b.y).toBeCloseTo(1.5, 5); expect(p.x).toBe(6.5); if (b.wait > 1.9) ends.add(b.y); }
+    expect([...ends].sort()).toEqual([1, 5]); expect(from).toBeLessThan(5);
+  });
+  it.each(withBridges)('never let four cooks into the water on %s, whatever they press', id => {
+    s = createGame([0, 1, 2, 3].map(i => ({ id: `${i}`, cook: i })), 3, id);
+    let n = 5; const random = () => (n = (n * 16807) % 2147483647) / 2147483647;
+    const inputs: Record<string, Input> = {};
+    for (let i = 0; i < 60 / STEP; i++) {
+      for (const p of s.players) if (!inputs[p.id] || random() < 0.05) inputs[p.id] = { ...IDLE, x: Math.floor(random() * 3) - 1, y: Math.floor(random() * 3) - 1, dash: random() < 0.4 };
+      step(s, inputs, STEP);
+      for (const p of s.players) if (!dry(p)) throw new Error(`${p.id} is at ${p.x}, ${p.y} after ${i} steps`);
+    }
   });
 });
 

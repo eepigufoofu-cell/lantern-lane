@@ -6,6 +6,8 @@ export const STEP = 1 / 60;
 export const COOKS = 12;
 
 export const RULES = {
+  /** Moving bridges: tiles a second, and how long they wait at each end, unless a stage says otherwise. */
+  bridgeSpeed: 1.1, bridgeWait: 2,
   roundSeconds: 180,
   /** When the music speeds up and the clock turns red. */
   hurrySeconds: 30,

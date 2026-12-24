@@ -41,6 +41,7 @@ export class Kitchen extends Phaser.Scene {
   private hints: Phaser.GameObjects.Text[] = [];
   private tags: Phaser.GameObjects.Text[] = [];
   private you!: Phaser.GameObjects.Graphics;
+  private planks: Phaser.GameObjects.Container[] = [];
   private built = false;
 
   constructor() { super('kitchen'); }
@@ -75,6 +76,7 @@ export class Kitchen extends Phaser.Scene {
     this.backdrop();
     const g = this.add.graphics().setDepth(0);
     for (const t of s.tiles) this.drawTile(g, s, t);
+    this.planks = s.bridges.map(b => this.bridge(b.along, b.w * T, b.h * T));
     for (const p of s.players) {
       const shadow = this.add.ellipse(0, 0, 44, 18, 0x2c1b33, 0.28);
       const body = this.pic(`cook${p.cook}`, 0, 8).setOrigin(0.5, 1);
@@ -123,6 +125,23 @@ export class Kitchen extends Phaser.Scene {
         if (!calm) this.tweens.add({ targets: l, angle: { from: -5, to: 5 }, duration: 1700 + 230 * ((i + j) % 4), yoyo: true, repeat: -1, ease: 'Sine.inOut' });
       });
     }
+  }
+
+  /** Planks from bank to bank, with a rope rail and a lantern at each corner. */
+  private bridge(along: 'x' | 'y', w: number, h: number) {
+    const g = this.add.graphics(), rails = this.add.graphics(), tall = along === 'x';
+    g.fillStyle(0x173c52, 0.55).fillRect(tall ? 4 : 0, 8, w - (tall ? 8 : 0), h + (tall ? 0 : 6));
+    g.fillStyle(0x7a4a2c).fillRect(tall ? 3 : -5, tall ? -5 : 3, w - (tall ? 6 : -10), h - (tall ? -10 : 6));
+    const n = Math.round((tall ? h + 10 : w + 10) / 18), size = (tall ? h + 10 : w + 10) / n;
+    for (let i = 0; i < n; i++) {
+      const a = -5 + i * size;
+      g.fillStyle(i % 2 ? 0xd9a066 : 0xcb8f55);
+      if (tall) g.fillRect(7, a + 1, w - 14, size - 2); else g.fillRect(a + 1, 7, size - 2, h - 14);
+    }
+    rails.lineStyle(4, 0xf6e7c6);
+    if (tall) rails.lineBetween(4, 0, 4, h).lineBetween(w - 4, 0, w - 4, h); else rails.lineBetween(0, 4, w, 4).lineBetween(0, h - 4, w, h - 4);
+    for (const [x, y] of [[4, 4], [w - 4, 4], [4, h - 4], [w - 4, h - 4]]) rails.fillStyle(0x5a3b38).fillCircle(x, y, 8).fillStyle(0xf2b33d).fillCircle(x, y, 5);
+    return this.add.container(0, 0, [g, rails]).setDepth(2);
   }
 
   private drawTile(g: Phaser.GameObjects.Graphics, s: State, t: Tile) {
@@ -188,6 +207,7 @@ export class Kitchen extends Phaser.Scene {
   draw(s: State, locals: Local[], dt: number) {
     if (!this.built) return;
     this.bars.clear(); this.marker.clear();
+    this.planks.forEach((c, i) => c.setPosition(px(s.bridges[i].x), py(s.bridges[i].y)));
     this.rackBowls.forEach((b, i) => b.setVisible(i < s.cleanBowls));
     this.sinkBowls.forEach((b, i) => b.setVisible(i < s.dirtyBowls));
     for (const c of this.canopy) c.setVisible(s.awning);

@@ -42,6 +42,18 @@ export interface Tile {
   flare: boolean;
 }
 
+/** A stretch of planks that slides along a river, stopping for a moment at each end. Cooks on it ride along. */
+export interface Bridge {
+  /** Which way it slides, its top left corner, and its size. It always reaches from bank to bank. */
+  along: 'x' | 'y'; x: number; y: number; w: number; h: number;
+  /** The ends of its run, for the corner that moves. */
+  from: number; to: number;
+  /** Tiles a second, and how long it stops at each end. */
+  speed: number; stop: number;
+  /** Which end it is heading for, and seconds left before it sets off. */
+  dir: 1 | -1; wait: number;
+}
+
 /** Buttons held by one player. The engine detects presses itself. */
 export interface Input { x: number; y: number; grab: boolean; work: boolean; dash: boolean; light: boolean }
 
@@ -96,7 +108,7 @@ export interface Flying { item: Food; x: number; y: number; fx: number; fy: numb
 
 /** The complete game. Plain JSON, so it can be sent over a network or saved as it is. */
 export interface State {
-  version: 6;
+  version: 7;
   level: LevelId;
   menu: RecipeId[];
   phase: 'countdown' | 'playing' | 'over';
@@ -105,6 +117,7 @@ export interface State {
   cols: number;
   rows: number;
   tiles: Tile[];
+  bridges: Bridge[];
   players: Player[];
   flying: Flying[];
   orders: Order[];

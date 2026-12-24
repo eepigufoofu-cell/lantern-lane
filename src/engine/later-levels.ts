@@ -2,7 +2,7 @@ import type { Level } from './levels';
 
 /**
  * Stages 101 to 250, in playing order, made the same way as stages 26 to 100: each was drawn up by a script
- * from a hand-made floor plan, and kept because a test cook could win it. No set of 25 uses a floor plan twice.
+ * from a hand-made floor plan, and kept because a test cook could win it. Stages with `bridges` came later, in place of ones too narrow for four cooks. No set of 25 uses a floor plan twice.
  */
 export const LATER_LEVELS: Level[] = [
   // 101
@@ -472,17 +472,18 @@ export const LATER_LEVELS: Level[] = [
   },
   // 132
   {
-    name: 'Lantern Avenue', dishes: 5, about: 'Two long shelves', tone: 3,
+    name: 'Two Rivers', dishes: 5, about: 'A kitchen island between two rivers', tone: 3, water: true,
+    bridges: [{ along: 'y', x: 3, y: 1, w: 2, h: 2, from: 1, to: 6 }, { along: 'y', x: 8, y: 6, w: 2, h: 2, from: 6, to: 1 }],
     map: [
-      '#KKCC##CCCCC#',
-      '#..1.....2..B',
-      '#.####.####.A',
-      'E...........O',
-      '#...........R',
-      '#.####.####.S',
-      '#..3.....4..R',
-      '#...........#',
-      '####X##WW####',
+      '#CC~~X##~~BA#',
+      '#..~~...~~..#',
+      'C.1~~...~~2.E',
+      'C..~~...~~..R',
+      'C..~~.#.~~..O',
+      '#..~~...~~..R',
+      '#.3~~...~~4.S',
+      '#..~~...~~..#',
+      '#CC~~KK#~~WW#',
     ],
   },
   // 133
@@ -772,17 +773,18 @@ export const LATER_LEVELS: Level[] = [
   },
   // 152
   {
-    name: 'Three Shelves', dishes: 4, about: 'Three long shelves', tone: 4,
+    name: 'Twin Bridges', dishes: 4, about: 'Two bridges slide apart and together', tone: 4, water: true,
+    bridges: [{ along: 'x', x: 4, y: 3, w: 2, h: 2, from: 4, to: 1 }, { along: 'x', x: 7, y: 3, w: 2, h: 2, from: 7, to: 10 }],
     map: [
-      '#CCBAKKCCCCC#',
-      '#..1.....2..#',
-      '#.#########.#',
-      '#...........O',
-      'E.#########.R',
-      '#..3.....4..S',
-      '#.#########.R',
-      '#...........X',
-      '#######WW####',
+      '##KK#CC#CCC##',
+      '#...........C',
+      '#.1.......2.C',
+      '~~~~~~~~~~~~~',
+      '~~~~~~~~~~~~~',
+      '#...........#',
+      '#.3.#...#.4.#',
+      '#...........E',
+      '#XWW#SORRBA##',
     ],
   },
   // 153
@@ -892,32 +894,34 @@ export const LATER_LEVELS: Level[] = [
   },
   // 160
   {
-    name: 'Curly Lane', dishes: 5, about: 'Counters that curl inwards', tone: 1, pace: 0.85,
+    name: 'Willow Drift', dishes: 5, about: 'One bridge drifts along the river', tone: 1, water: true, pace: 0.85,
+    bridges: [{ along: 'y', x: 7, y: 1, w: 2, h: 2, from: 1, to: 6, speed: 1.4 }],
     map: [
-      '#KK#CCCRSRO##',
-      'C........2..B',
-      'C.#1#.#####.A',
-      'C.#.#.....#.#',
-      'C.#.#####.#.X',
-      '#.#3.....4#.#',
-      '#.#########.#',
-      'E...........#',
-      '######WW#####',
+      '##RSOR#~~#CC#',
+      'B......~~...#',
+      'A.1....~~.2.K',
+      '#......~~...K',
+      'X..#...~~...#',
+      '#......~~...C',
+      '#.3....~~.4.C',
+      '#......~~...#',
+      '#E##WW#~~CCC#',
     ],
   },
   // 161
   {
-    name: 'Festival Mile', dishes: 5, about: 'Two long shelves', tone: 2, pace: 0.9, bowls: 3,
+    name: 'Festival Canals', dishes: 5, about: 'Two bridges slide in step', tone: 2, water: true, pace: 0.9, bowls: 3,
+    bridges: [{ along: 'y', x: 4, y: 1, w: 2, h: 2, from: 1, to: 6 }, { along: 'y', x: 9, y: 1, w: 1, h: 2, from: 1, to: 6 }],
     map: [
-      '##RSROCCC#CC#',
-      '#..1.....2..K',
-      '#.####.####.K',
-      'B...........#',
-      'A...........C',
-      '#.####.####.C',
-      '#..3.....4..#',
-      '#...........#',
-      '##XE#WW######',
+      '##E#~~#KK~###',
+      '#...~~...~..#',
+      '#.1.~~...~2.#',
+      '#...~~...~..C',
+      'R...~~...~..C',
+      'S...~~...~..C',
+      'O.3.~~...~4.C',
+      'R...~~...~..C',
+      '#WW#~~BAX~CC#',
     ],
   },
   // 162
@@ -1282,17 +1286,18 @@ export const LATER_LEVELS: Level[] = [
   },
   // 186
   {
-    name: 'Parade Route', dishes: 5, about: 'Two long shelves', tone: 3, pace: 0.9, bowls: 3,
+    name: 'Parade Canals', dishes: 5, about: 'Two narrow canals, two bridges', tone: 3, water: true, pace: 0.9, bowls: 3,
+    bridges: [{ along: 'y', x: 3, y: 6, w: 1, h: 2, from: 6, to: 1, speed: 1.3 }, { along: 'y', x: 9, y: 1, w: 1, h: 2, from: 1, to: 6, speed: 1.3 }],
     map: [
-      '##CCC#CC#KK##',
-      '#...........B',
-      '#..1.....2..A',
-      'C.####.####.S',
-      'C...........R',
-      '#..3.....4..O',
-      '#.####.####.R',
-      '#...........E',
-      '###WW######X#',
+      '#BA~#####~X##',
+      '#..~.....~..#',
+      '#.1~.....~2.C',
+      'R..~.....~..C',
+      'O..~.#.#.~..C',
+      'R..~.....~..#',
+      'S.3~.....~4.C',
+      'E..~.....~..C',
+      '#WW~#KK##~CC#',
     ],
   },
   // 187
@@ -1732,17 +1737,18 @@ export const LATER_LEVELS: Level[] = [
   },
   // 216
   {
-    name: 'Fern Spiral', dishes: 6, about: 'Counters that curl inwards', tone: 4, pace: 0.8,
+    name: 'Fern Rapids', dishes: 6, about: 'One quick bridge across wide water', tone: 4, water: true, pace: 0.8,
+    bridges: [{ along: 'x', x: 1, y: 3, w: 4, h: 2, from: 1, to: 8, speed: 1.6, stop: 1.5 }],
     map: [
-      '##SRRO#CCCKK#',
-      '#..1........#',
-      '#.#####.#2#.#',
-      'C.#.....#.#.B',
-      'C.#.#####.#.A',
-      'C.#3.....4#.X',
-      'C.#########.#',
-      'E...........#',
-      '#WW##########',
+      '#KK#CCCCC####',
+      'C...........#',
+      'C.1.......2.#',
+      '~~~~~~~~~~~~~',
+      '~~~~~~~~~~~~~',
+      '#...........E',
+      '#.3...#...4.X',
+      '#...........#',
+      '#BA##ORRS#WW#',
     ],
   },
   // 217
@@ -1897,17 +1903,18 @@ export const LATER_LEVELS: Level[] = [
   },
   // 227
   {
-    name: 'Pantry Rows', dishes: 5, about: 'Three long shelves', tone: 2, pace: 0.85,
+    name: 'Pantry Rapids', dishes: 5, about: 'Two quick bridges that stop for longer', tone: 2, water: true, pace: 0.85,
+    bridges: [{ along: 'x', x: 1, y: 4, w: 2, h: 2, from: 1, to: 4, speed: 1.8, stop: 2.5 }, { along: 'x', x: 10, y: 4, w: 2, h: 2, from: 10, to: 7, speed: 1.8, stop: 2.5 }],
     map: [
-      '#KKCC#CCCBA##',
-      '#..1.....2..#',
-      'R.#########.#',
-      'O...........#',
-      'S.#########.#',
-      'R..3.....4..#',
-      '#.#########.C',
-      'E...........C',
-      '#####WW##X###',
+      '##RROS#BA#E##',
+      '#...........#',
+      '#.1...#...2.#',
+      '#...........X',
+      '~~~~~~~~~~~~~',
+      '~~~~~~~~~~~~~',
+      'C.3.......4.#',
+      'C...........#',
+      '##WWKKCCCCC##',
     ],
   },
   // 228
@@ -2092,17 +2099,18 @@ export const LATER_LEVELS: Level[] = [
   },
   // 240
   {
-    name: 'Procession Way', dishes: 5, about: 'Two long shelves', tone: 3, pace: 0.9, bowls: 3,
+    name: 'Procession Bridges', dishes: 5, about: 'Two wide bridges, two rivers', tone: 3, water: true, pace: 0.9, bowls: 3,
+    bridges: [{ along: 'y', x: 3, y: 5, w: 2, h: 3, from: 5, to: 1 }, { along: 'y', x: 8, y: 1, w: 2, h: 3, from: 1, to: 5 }],
     map: [
-      '#CCCCCKK#CC##',
-      'E..1.....2..#',
-      'X.####.####.#',
-      '#...........#',
-      'R...........B',
-      'O.####.####.A',
-      'R..3.....4..#',
-      'S...........#',
-      '###WW########',
+      '###~~KK#~~CC#',
+      '#..~~...~~..#',
+      'E.1~~...~~2.#',
+      'R..~~...~~..C',
+      'S..~~...~~..C',
+      'R..~~...~~..C',
+      'O.3~~...~~4.C',
+      '#..~~...~~..C',
+      '#WW~~XBA~~###',
     ],
   },
   // 241

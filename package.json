@@ -14,6 +14,7 @@
     "dev:online": "npm run build:online && node server/host.mjs",
     "deploy": "npm run build:online && wrangler deploy",
     "test:online": "tsx tests/online.ts",
+    "test:bridge": "tsx tests/bridge.ts",
     "dev:share": "npm run build:online && node server/host.mjs --tunnel",
     "test:share": "tsx tests/share.ts"
   },

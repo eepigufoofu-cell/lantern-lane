@@ -127,7 +127,7 @@ function path(s: State, col: number, row: number, goals: Tile[]): Tile | null {
     }
     for (const [c, r] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
       const n = tileAt(s, t.col + c, t.row + r);
-      if (n?.type === 'floor' && !from.has(n)) { from.set(n, t); queue.push(n); }
+      if (n && (n.type === 'floor' || s.bridges.some(b => n.col + .5 >= b.x && n.col + .5 <= b.x + b.w && n.row + .5 >= b.y && n.row + .5 <= b.y + b.h)) && !from.has(n)) { from.set(n, t); queue.push(n); }
     }
   }
   return null;

@@ -71,6 +71,8 @@ export interface Level {
   name: string; map: string[]; dishes: number; about: string;
   /** Gaps look like water, and which floor colours to use. */
   water?: boolean; tone?: number;
+  /** Bridges that slide along the water. Each starts at `from`, which is where its corner is on the way it slides. */
+  bridges?: { along: 'x' | 'y'; x: number; y: number; w: number; h: number; from: number; to: number; speed?: number; stop?: number }[];
   /** Scales the time between orders, so below 1 is busier. */
   pace?: number;
   /** Bowls in the kitchen, if not the usual number. */

@@ -1,6 +1,6 @@
-import { movePlayer } from '../engine/game';
+import { isAboard, movePlayer, slideBridges } from '../engine/game';
 import { RULES, STEP } from '../engine/rules';
-import type { GameEvent, Input, LevelId, State } from '../engine/types';
+import type { Bridge, GameEvent, Input, LevelId, State } from '../engine/types';
 import { packInput, unpackState, type Member, type PackedInput, type ToClient, type ToServer } from './protocol';
 
 export interface RoomInfo { host: string; level: LevelId; members: Member[]; round: number; playing: boolean; paused: string }
@@ -26,7 +26,8 @@ export class Online {
   me = '';
   info: RoomInfo | null = null;
   private ws!: WebSocket;
-  private snaps: { at: number; s: State }[] = [];
+  /** `bridges` keeps what the server said, because the ones in `s` run ahead with this player's own cook. */
+  private snaps: { at: number; s: State; bridges: Bridge[] }[] = [];
   private round = 0;
   private seq = 0;
   private pending: { seq: number; input: Input }[] = [];
@@ -73,7 +74,7 @@ export class Online {
       this.snaps = []; this.mine = null; this.slip = { x: 0, y: 0 };
       this.on.roundStarted(s);
     }
-    this.snaps.push({ at: performance.now(), s });
+    this.snaps.push({ at: performance.now(), s, bridges: structuredClone(s.bridges) });
     if (this.snaps.length > 12) this.snaps.shift();
 
     // Start from what the server knows, then replay the inputs it has not used yet.
@@ -81,7 +82,7 @@ export class Online {
     this.pending = this.pending.filter(p => p.seq > ack);
     const p = s.players.find(q => q.id === this.me);
     if (p) {
-      if (s.phase === 'playing') for (const { input } of this.pending) movePlayer(s, p, input, STEP);
+      if (s.phase === 'playing') for (const { input } of this.pending) { slideBridges(s, [p], STEP); movePlayer(s, p, input, STEP); }
       if (this.mine) {
         this.slip.x += this.mine.x - p.x; this.slip.y += this.mine.y - p.y;
         // A large jump is a real correction, such as rejoining, and should not glide.
@@ -103,7 +104,7 @@ export class Online {
     const packed = packInput(input), sent = { ...input, x: packed[0], y: packed[1] };
     this.seq++;
     this.pending.push({ seq: this.seq, input: sent });
-    if (s.phase === 'playing') { movePlayer(s, p, sent, STEP); s.events = []; }
+    if (s.phase === 'playing') { slideBridges(s, [p], STEP); movePlayer(s, p, sent, STEP); s.events = []; }
     this.batch.push(packed);
     if (this.batch.length >= BATCH) {
       this.send({ t: 'in', seq: this.seq - this.batch.length + 1, list: this.batch });
@@ -130,7 +131,13 @@ export class Online {
       players: newest.s.players.map(p => {
         if (p.id === this.me) return { ...p, x: p.x + this.slip.x, y: p.y + this.slip.y };
         const from = a.s.players.find(q => q.id === p.id) ?? p, to = b.s.players.find(q => q.id === p.id) ?? p;
-        return { ...p, x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k, fx: to.fx, fy: to.fy };
+        const at = { ...p, x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k, fx: to.fx, fy: to.fy };
+        // Other cooks are shown slightly in the past and bridges are not, so move riders on with their bridge.
+        newest.s.bridges.forEach((now, j) => {
+          const before = a.bridges[j], after = b.bridges[j], then = { ...now, x: before.x + (after.x - before.x) * k, y: before.y + (after.y - before.y) * k };
+          if (isAboard(then, at)) { at.x += now.x - then.x; at.y += now.y - then.y; }
+        });
+        return at;
       }),
     };
   }
