@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lantern Lane</title>
+<meta name="claude:search" content="Lantern Lane is a cooking game played with a keyboard or gamepad. A small kitchen spirit chops, cooks, serves and washes up at a night-market stall before a 3-minute clock runs out, earning up to 3 stars. Paper-cut look with coloured lanterns at dusk. Up to 4 players can share one screen with a keyboard and gamepads. Genre: time-management kitchen game, arcade cooking.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='16' rx='13' ry='12' fill='%23e2595f'/%3E%3Cellipse cx='16' cy='16' rx='5' ry='12' fill='%23f2b33d'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+</head>
+<body>
+<main id="game">
+  <header>
+    <ul id="orders" aria-label="Waiting orders"></ul>
+    <div class="board">
+      <div id="lantern" aria-label="Shared lantern"></div>
+      <div id="clock" aria-label="Time left">3:00</div>
+      <div class="points"><b id="score">0</b><span id="next"></span></div>
+    </div>
+  </header>
+  <p id="notice" hidden role="status">Connection lost. Reconnecting…</p>
+  <div id="stage"><div id="tonight" hidden><h2 id="tonightTitle"></h2><ul id="tonightList" class="dishes"></ul></div><div id="count" hidden></div><p id="weather" role="status" hidden></p></div>
+  <footer>
+    <p id="keysHelp"><kbd>WASD</kbd> or arrows move <kbd>E</kbd> pick up, put down, drop <kbd>F</kbd> hold to work, throw food <kbd>Shift</kbd> dash <kbd>Q</kbd> lantern</p>
+    <div><button id="musicBtn" class="small" aria-pressed="false">Music on</button><button id="muteBtn" class="small" aria-pressed="false">Sound on</button><button id="pauseBtn" class="small">Pause</button></div>
+  </footer>
+</main>
+
+<section id="start" class="veil" aria-labelledby="title">
+  <div class="card wide">
+    <h1 id="title">Lantern Lane</h1>
+    <p>Run a night-market stall for 3 minutes. Serve what customers order before they lose patience.</p>
+    <fieldset><legend>Choose your cook</legend><div id="cooks"></div></fieldset>
+    <fieldset><legend class="sr">Choose your stage</legend><div id="levels"></div></fieldset>
+    <p>One star opens the next stage. Every 25 stages bring 12 new dishes.</p>
+    <p class="keys"><kbd>WASD</kbd> move <kbd>E</kbd> pick up, put down, drop, serve <kbd>F</kbd> hold to chop, wash, crank, spray, or throw food (hold for further) <kbd>Shift</kbd> dash <kbd>Q</kbd> light the full lantern</p>
+    <button id="play" data-first disabled>Lighting the lanterns…</button>
+    <button id="shareBtn" class="plain">Share this screen</button>
+    <button id="friends" class="plain" hidden>Play with friends online</button>
+    <p class="note">Early version. Needs a keyboard or gamepad.</p>
+  </div>
+</section>
+
+<section id="pause" class="veil" hidden aria-labelledby="pt">
+  <div class="card"><h2 id="pt">Paused</h2><ul id="pauseMenu" class="dishes"></ul>
+    <button id="resume" data-first>Keep cooking</button><button id="restart" class="plain">Restart round</button><button id="quit" class="plain">Leave stall</button></div>
+</section>
+
+<section id="share" class="veil" hidden aria-labelledby="st">
+  <div class="card wide"><h2 id="st">Who's cooking?</h2>
+    <p>Up to 4 players on this screen. The first to join is the main player and runs the menus.</p>
+    <table id="joinKeys"><thead><tr><th></th><th>Join, pick up</th><th>Move</th><th>Work, throw</th><th>Dash</th><th>Lantern</th></tr></thead><tbody>
+      <tr><th>Left keyboard</th><td><kbd>E</kbd></td><td>WASD</td><td>F</td><td>Left Shift</td><td>Q</td></tr>
+      <tr><th>Right keyboard</th><td><kbd>/</kbd></td><td>Arrows</td><td>.</td><td>Right Shift</td><td>,</td></tr>
+      <tr><th>Gamepad</th><td><kbd>A</kbd></td><td>Stick</td><td>X</td><td>B</td><td>Y</td></tr></tbody></table>
+    <p id="padStatus" role="status"></p>
+    <ul id="shareSeats"></ul>
+    <p class="note">Move left or right to change your cook. On a gamepad, B leaves.</p>
+    <div id="shareLevels"></div>
+    <button id="shareStart" data-first disabled></button>
+    <button id="shareLeave" class="plain">Back</button></div>
+</section>
+
+<section id="lobby" class="veil" hidden aria-labelledby="lt">
+  <div class="card wide"><h2 id="lt">Room <span id="roomCode"></span></h2>
+    <p>Up to 4 cooks. Friends join by opening this page's link.</p>
+    <button id="copy" class="plain" data-first>Copy the link</button>
+    <ul id="seats"></ul>
+    <button id="swap" class="small">Change my cook</button>
+    <div id="roomLevels"></div>
+    <p id="lobbyNote" role="status"></p>
+    <button id="startRoom" hidden>Open the stall</button>
+    <button id="leave" class="plain">Leave room</button></div>
+</section>
+
+<section id="closed" class="veil" hidden aria-labelledby="ct">
+  <div class="card"><h2 id="ct">Can't join</h2><p id="closedText"></p><button id="closedHome" class="plain" data-first>Back to the start</button></div>
+</section>
+
+<section id="result" class="veil" hidden aria-labelledby="verdict">
+  <div class="card"><h2 id="verdict"></h2><ul id="stars" role="img"></ul>
+    <div id="final"></div><p id="tally"></p>
+    <button id="nextStage" data-first hidden></button>
+    <button id="again">Play again</button><button id="home" class="plain">Change cook</button></div>
+</section>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
