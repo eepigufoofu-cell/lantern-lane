@@ -442,7 +442,7 @@ function drawHud(s: State) {
   }
   s.orders.forEach((o, i) => {
     const li = $('orders').children[i] as HTMLElement;
-    li.style.setProperty('--left', String(o.left / RULES.patience));
+    li.style.setProperty('--left', String(o.left / o.patience));
     li.classList.toggle('late', o.left < 15);
   });
   const lamp = $('lantern');
@@ -544,7 +544,7 @@ async function boot(saved?: { state?: State }) {
   button.disabled = false;
   button.textContent = 'Open the stall';
   show('start');
-  if (saved?.state?.version === 7 && saved.state.phase !== 'over') {
+  if (saved?.state?.version === 8 && saved.state.phase !== 'over') {
     state = saved.state;
     kitchen.build(state);
     pause(true);

@@ -43,16 +43,19 @@ export const RULES = {
   lanternSpeed: 2,
   bowls: 4,
   bowlReturnSeconds: 8,
-  patience: 60,
+  /** The list always fills back up to `minOrders`, and grows to `maxOrders` as time passes. */
+  minOrders: 3,
   maxOrders: 4,
   maxTip: 10,
   expiredPenalty: 10,
-  /** With no orders waiting, the next one comes at least this soon. */
-  idleOrderSeconds: 2,
+  /** While the list is short, the next order comes at least this soon. */
+  refillSeconds: 0.5,
 };
 
 /** Indexed by player count minus one. */
 export const ORDER_GAP = [28, 18, 13, 10];
+/** Seconds an order waits, also by player count: long enough for a team to work through a full list. Rush stages scale it down. */
+export const PATIENCE = [120, 95, 80, 75];
 /** Points for 1, 2 and 3 stars when playing alone, and how much more a bigger team needs. */
 const SOLO_STARS = [60, 130, 200];
 const TEAM = [1, 1.25, 1.65, 2.1];

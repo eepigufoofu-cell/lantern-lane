@@ -1,5 +1,5 @@
 import { drawMenu, LEVELS, parseLevel } from './levels';
-import { canAdd, foodLabel, ORDER_GAP, RECIPES, recipeOf, RULES, soupFrom, STEP, FOODS, WRAPS } from './rules';
+import { canAdd, foodLabel, ORDER_GAP, PATIENCE, RECIPES, recipeOf, RULES, soupFrom, STEP, FOODS, WRAPS } from './rules';
 import type { Bowl, Bridge, Flying, Food, FoodName, GameEvent, Input, Item, LevelId, Player, Prep, RecipeId, State, Tile, TileType } from './types';
 
 export const IDLE: Input = { x: 0, y: 0, grab: false, work: false, dash: false, light: false };
@@ -10,7 +10,7 @@ export function createGame(players: { id: string; cook: number }[], seed: number
   const menu = chosen ?? drawMenu(levelId, () => random(dice));
   const level = parseLevel(LEVELS[levelId].map, menu);
   return {
-    version: 7, level: levelId, menu,
+    version: 8, level: levelId, menu,
     phase: 'countdown',
     countdown: RULES.countdownSeconds,
     timeLeft: RULES.roundSeconds,
@@ -525,7 +525,7 @@ function weather(s: State, dt: number) {
 function serve(s: State, p: Player, orderId: number, at: { x: number; y: number }) {
   const i = s.orders.findIndex(o => o.id === orderId);
   const [order] = s.orders.splice(i, 1);
-  const tip = Math.round((RULES.maxTip * order.left) / RULES.patience);
+  const tip = Math.round((RULES.maxTip * order.left) / order.patience);
   const points = RECIPES[order.recipe].points + tip;
   s.score += points;
   s.tips += tip;
@@ -599,10 +599,11 @@ function updateOrders(s: State, dt: number) {
   }
 
   s.nextOrderIn -= dt;
-  if (s.orders.length === 0) s.nextOrderIn = Math.min(s.nextOrderIn, RULES.idleOrderSeconds);
+  if (s.orders.length < RULES.minOrders) s.nextOrderIn = Math.min(s.nextOrderIn, RULES.refillSeconds);
   if (s.nextOrderIn <= 0 && s.orders.length < RULES.maxOrders) {
-    s.orders.push({ id: s.nextOrderId++, recipe: nextDish(s), left: RULES.patience });
-    s.nextOrderIn = ORDER_GAP[s.players.length - 1] * (LEVELS[s.level].pace ?? 1);
+    const team = s.players.length - 1, pace = LEVELS[s.level].pace ?? 1, patience = PATIENCE[team] * pace;
+    s.orders.push({ id: s.nextOrderId++, recipe: nextDish(s), left: patience, patience });
+    s.nextOrderIn = ORDER_GAP[team] * pace;
     s.events.push({ type: 'neworder' });
   }
 }

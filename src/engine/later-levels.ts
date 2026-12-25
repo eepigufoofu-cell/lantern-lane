@@ -913,7 +913,7 @@ export const LATER_LEVELS: Level[] = [
     name: 'Festival Canals', dishes: 5, about: 'Two bridges slide in step', tone: 2, water: true, pace: 0.9, bowls: 3,
     bridges: [{ along: 'y', x: 4, y: 1, w: 2, h: 2, from: 1, to: 6 }, { along: 'y', x: 9, y: 1, w: 1, h: 2, from: 1, to: 6 }],
     map: [
-      '##E#~~#KK~###',
+      '#BE#~~#KK~###',
       '#...~~...~..#',
       '#.1.~~...~2.#',
       '#...~~...~..C',
@@ -921,7 +921,7 @@ export const LATER_LEVELS: Level[] = [
       'S...~~...~..C',
       'O.3.~~...~4.C',
       'R...~~...~..C',
-      '#WW#~~BAX~CC#',
+      '#WW#~~#AX~CC#',
     ],
   },
   // 162

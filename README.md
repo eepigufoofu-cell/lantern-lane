@@ -6,6 +6,7 @@ An original co-op night-market cooking game for the browser, for 1 to 4 players.
 
 - `npm install`, then `npm run dev` for solo play
 - 250 stages. One star opens the next, and each round draws its menu at random. Every 25 stages have their own set of 12 dishes, 120 in all: the later sets bring fruit platters, desserts, a tea garden, tacos, pasta and a winter table.
+- The order list refills to at least 3 dishes, and holds up to 4, so there is always something to start on.
 - E also drops what you hold on the floor when no station is in front of you, and picks it up again.
 - 14 stages have bridges that slide along a river. They carry whoever stands on them, and nobody can fall in.
 - F throws the food in your hands the way you face: about 2 tiles for a tap, up to 5 the longer you hold it. A ring shows where it

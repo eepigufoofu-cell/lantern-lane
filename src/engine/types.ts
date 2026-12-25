@@ -96,7 +96,8 @@ export type RecipeId =
   | 'gingerbread' | 'plumpudding' | 'redcabbage' | 'turkeyberry' | 'nutsprouts' | 'candypudding' | 'candyginger' | 'winterfeast';
 /** A key of LEVELS, where the stages are listed in playing order. */
 export type LevelId = string;
-export interface Order { id: number; recipe: RecipeId; left: number }
+/** `left` is how many of its `patience` seconds an order will still wait. */
+export interface Order { id: number; recipe: RecipeId; left: number; patience: number }
 
 export type GameEvent =
   | { type: 'pickup' | 'putdown' | 'chop' | 'chopped' | 'sizzle' | 'cooked' | 'burnt' | 'bin' | 'dash' | 'refused' | 'flare' | 'doused' | 'spray' | 'splash' | 'washed' | 'creak' | 'awning' | 'sent' | 'throw' | 'caught'; x: number; y: number }
@@ -108,7 +109,7 @@ export interface Flying { item: Food; x: number; y: number; fx: number; fy: numb
 
 /** The complete game. Plain JSON, so it can be sent over a network or saved as it is. */
 export interface State {
-  version: 7;
+  version: 8;
   level: LevelId;
   menu: RecipeId[];
   phase: 'countdown' | 'playing' | 'over';

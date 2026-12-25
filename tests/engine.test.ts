@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createGame, hints, IDLE, isAboard, step, targetOf, tileAt } from '../src/engine/game';
 import { LEVEL_ORDER, LEVELS, possible } from '../src/engine/levels';
-import { DISH_SETS, FOODS, RECIPES, RULES, soupFrom, WRAPS, starsFor, STEP } from '../src/engine/rules';
+import { DISH_SETS, FOODS, ORDER_GAP, RECIPES, RULES, soupFrom, WRAPS, starsFor, STEP } from '../src/engine/rules';
 import type { Food, Input, Item, State, Tile } from '../src/engine/types';
 import { bot } from './bot';
 
@@ -125,7 +125,7 @@ describe('food', () => {
 
 describe('orders', () => {
   it('fills the older matching order, pays a tip and returns the bowl dirty after 8 seconds', () => {
-    s.orders = [{ id: 1, recipe: 'garden', left: 30 }, { id: 2, recipe: 'garden', left: 60 }];
+    s.orders = [{ id: 1, recipe: 'garden', left: 30, patience: 60 }, { id: 2, recipe: 'garden', left: 60, patience: 60 }];
     s.cleanBowls = 3;
     hold(garden()); face(5, 8, 0, 1); tap();
     expect(s.orders.map(o => o.id)).toEqual([2]);
@@ -136,15 +136,26 @@ describe('orders', () => {
     run(0.4, { work: true }); expect([s.cleanBowls, s.dirtyBowls]).toEqual([4, 0]);
   });
   it('refuses a dish nobody ordered without a penalty', () => {
-    s.orders = [{ id: 1, recipe: 'skewers', left: 30 }]; s.score = 40;
+    s.orders = [{ id: 1, recipe: 'skewers', left: 30, patience: 60 }]; s.score = 40;
     hold(garden()); face(5, 8, 0, 1); tap();
     expect(s.score).toBe(40);
     expect(s.players[0].held).not.toBeNull();
   });
   it('takes 10 points for an expired order, never below zero', () => {
-    s.orders = [{ id: 1, recipe: 'garden', left: .01 }]; s.score = 4; run(.05);
+    s.orders = [{ id: 1, recipe: 'garden', left: .01, patience: 60 }]; s.score = 4; run(.05);
     expect(s.score).toBe(0);
     expect(s.missed).toBe(1);
+  });
+  it.each([1, 2, 3, 4])('keeps 3 or 4 waiting for %i cooks, however fast they serve', cooks => {
+    s = createGame([0, 1, 2, 3].slice(0, cooks).map(i => ({ id: `${i}`, cook: i })), 3); run(6.1);
+    expect(s.phase).toBe('playing');
+    let short = 0;
+    for (let i = 0; s.phase !== 'over'; i++) {
+      if (i % 300 === 299) s.orders.shift();
+      step(s, {}, STEP);
+      short = s.orders.length < 3 ? short + STEP : 0;
+      expect(short).toBeLessThan(RULES.refillSeconds * 3 + 0.1); expect(s.orders.length).toBeLessThanOrEqual(4);
+    }
   });
   it('never has more than 4 waiting', () => {
     s = createGame(['a', 'b', 'c', 'd'].map((id, cook) => ({ id, cook })), 3);
@@ -223,14 +234,14 @@ describe('festival night', () => {
 
 describe('lantern', () => {
   const deliver = (by: string[]) => {
-    s.orders = [{ id: 9, recipe: 'garden', left: 60 }];
+    s.orders = [{ id: 9, recipe: 'garden', left: 60, patience: 60 }];
     hold({ kind: 'bowl', by, contents: [food('tomato', 'chopped'), food('greens', 'chopped')] });
     face(5, 8, 0, 1); tap();
   };
   it('charges from every dish when playing alone, and drains when an order expires', () => {
     deliver([]); deliver([]);
     expect(s.charge).toBe(0.5);
-    s.orders = [{ id: 1, recipe: 'garden', left: .01 }]; run(.05);
+    s.orders = [{ id: 1, recipe: 'garden', left: .01, patience: 60 }]; run(.05);
     expect(s.charge).toBe(0.25);
   });
   it('charges only from shared dishes in a team', () => {
@@ -436,8 +447,10 @@ describe('later stages', () => {
     expect(move(3.5, { dash: true })).toBeCloseTo(move(1.5, { dash: true }), 2);
   });
   it('brings orders faster on rush stages and starts with fewer bowls where it says so', () => {
-    const orders = (id: 'first' | 'rush') => { s = createGame([{ id: 'a', cook: 0 }], 1, id); run(6 + 45); return s.nextOrderId; };
-    expect(orders('rush')).toBeGreaterThan(orders('first'));
+    const after = (id: 'first' | 'rush', seconds: number) => { s = createGame([{ id: 'a', cook: 0 }], 1, id); run(6 + seconds); return s.orders; };
+    const wait = ORDER_GAP[0] * LEVELS.rush.pace! + 2;
+    expect([after('first', wait).length, after('rush', wait).length]).toEqual([3, 4]);
+    expect(after('rush', 1)[0].patience).toBeLessThan(after('first', 1)[0].patience);
     expect(createGame([{ id: 'a', cook: 0 }], 1, 'crockery').cleanBowls).toBe(2);
   });
 });
